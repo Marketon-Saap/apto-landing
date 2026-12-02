@@ -34,12 +34,13 @@ small{display:block;margin-top:18px;opacity:.6}
   var q=new URLSearchParams(location.search);
   var c=(q.get('c')||'').replace(/[^0-9]/g,'').slice(0,20);
   var canal=(q.get('canal')||'directo').replace(/[^a-z_]/g,'').slice(0,20)||'directo';
-  var destino=document.getElementById('ir').href;
+  var ir=document.getElementById('ir');
   // 1) Evento para GTM (GA4 select_content + Meta Schedule se configuran en el contenedor).
   window.dataLayer.push({event:'calendario_carlos',canal:canal,contacto_id:c||undefined});
-  // 2) Aviso al asistente de WhatsApp: marca la conversación y deja nota en HubSpot.
-  if(c){try{var u='https://apto-chat-api.marketon-saap.workers.dev/wa/clic?c='+encodeURIComponent(c)+'&canal='+encodeURIComponent(canal);
-    if(!(navigator.sendBeacon&&navigator.sendBeacon(u)))fetch(u,{keepalive:true,mode:'no-cors'}).catch(function(){});}catch(e){}}
+  // 2) Con contacto (liga de Jazz por WhatsApp): se pasa por el Worker, que registra el clic en el servidor
+  //    (conversación y nota en HubSpot) y redirige al calendario. 2-dic: el aviso con sendBeacon se perdía.
+  if(c){ir.href='https://apto-chat-api.marketon-saap.workers.dev/wa/agenda?c='+encodeURIComponent(c)+'&canal='+encodeURIComponent(canal);}
+  var destino=ir.href;
   // 3) Al calendario.
   // qa=1: no redirige (para revisar los tags con GTM Preview o la consola de red).
   if(q.get('qa')!=='1'){setTimeout(function(){location.replace(destino);},700);}
